@@ -1,1 +1,61 @@
-{% extends "base.html" %}{% block content %}<div class="row justify-content-center"><div class="col-lg-6"><div class="panel"><h2 class="mb-4">{{ heading }}</h2><form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary w-100">Save / Continue</button></form></div></div></div><script>document.querySelectorAll('input,select,textarea').forEach(e=>e.classList.add('form-control'));</script>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h2 class="mb-4">{{ heading }}</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+
+                        <div class="input-group">
+                            {{ field }}
+
+                            {% if "password" in field.name %}
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    onclick="togglePassword('{{ field.id_for_label }}', this)">
+                                Show
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Save / Continue
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input,select,textarea').forEach(e => {
+    e.classList.add('form-control');
+});
+
+function togglePassword(id, button) {
+    const field = document.getElementById(id);
+    if (!field) return;
+
+    field.type = field.type === "password" ? "text" : "password";
+    button.textContent = field.type === "password" ? "Show" : "Hide";
+}
+</script>
+{% endblock %}
